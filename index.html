@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4 — AI 工具實戰課堂</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #141420;
+    --surface2: #1a1a2e;
+    --border: #2a2a3a;
+    --accent: #e94560;
+    --accent2: #00b4d8;
+    --accent3: #8b5cf6;
+    --green: #4caf50;
+    --orange: #f59e0b;
+    --text: #e0e0e0;
+    --text-dim: #666;
+    --text-mid: #aaa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 50px 20px 40px;
+    text-align: center;
+    border-bottom: 3px solid var(--accent);
+  }
+  .header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    color: #fff;
+    margin-bottom: 10px;
+    font-weight: 900;
+  }
+  .header p {
+    font-size: 1rem;
+    color: var(--text-mid);
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .header .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 5px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-top: 15px;
+  }
+
+  /* ===== NAV BAR ===== */
+  .nav-bar {
+    background: #111;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+  }
+  .nav-bar::-webkit-scrollbar { height: 0; }
+  .nav-links {
+    display: flex;
+    gap: 0;
+    align-items: center;
+    flex: 1;
+    min-width: max-content;
+    justify-content: center;
+  }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 14px 16px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ===== THEME SWITCHER ===== */
+  .theme-switcher {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 8px 0;
+    margin-left: auto;
+  }
+  .theme-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; font-size: 0.9rem; display: flex; align-items: center;
+    justify-content: center; background: #222; transition: all 0.25s; padding: 0;
+  }
+  .theme-btn:hover { transform: scale(1.15); }
+  .theme-btn.active { border-color: var(--accent); box-shadow: 0 0 8px rgba(233,69,96,0.4); }
+
+  /* ===== PAGES ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 20px; }
+
+  /* ===== SECTION TITLES ===== */
+  .section-title {
+    font-size: 1.5rem;
+    color: var(--accent);
+    margin: 40px 0 10px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    font-weight: 800;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .section-subtitle {
+    color: var(--text-mid);
+    margin-bottom: 30px;
+    font-size: 0.95rem;
+  }
+
+  /* ===== RESOURCE CARDS (Zapier, Chrome Extensions) ===== */
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .resource-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    transition: all 0.3s;
+    text-decoration: none;
+    color: var(--text);
+    display: block;
+  }
+  .resource-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .resource-card .icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .resource-card .title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+  .resource-card .desc { font-size: 0.85rem; color: var(--text-mid); margin-bottom: 14px; }
+  .resource-card .btn {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  /* ===== PROBLEM/ANSWER CARDS ===== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 30px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card-header {
+    background: var(--surface2);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+  .card-header:hover { background: #1e1e35; }
+  .card-num {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .card-header h3 { font-size: 1.1rem; color: #fff; flex: 1; }
+  .card-tag {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .tag-bug { background: rgba(233,69,96,0.2); color: var(--accent); }
+  .tag-task { background: rgba(0,180,216,0.2); color: var(--accent2); }
+  .card-body { padding: 24px; display: none; }
+  .card-body.open { display: block; }
+  .toggle-arrow {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+  .toggle-arrow.open { transform: rotate(90deg); }
+
+  /* ===== SCENARIO / INFO BOXES ===== */
+  .scenario-box {
+    background: #1e1e30;
+    border-left: 4px solid var(--accent);
+    padding: 15px 20px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 18px;
+  }
+  .scenario-box h4 { color: var(--accent); margin-bottom: 8px; font-size: 0.95rem; }
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .info-box-sm {
+    background: #1a1a28;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .info-box-sm h5 { color: var(--accent2); margin-bottom: 5px; font-size: 0.82rem; text-transform: uppercase; }
+  .info-box-sm p { font-size: 0.9rem; }
+
+  /* ===== CODE BLOCKS ===== */
+  .code-block {
+    position: relative;
+    margin: 14px 0;
+  }
+  .code-block pre {
+    background: #0d0d15;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: #c8d6e5;
+    max-height: 500px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .code-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 6px;
+    z-index: 2;
+  }
+  .copy-btn, .download-btn {
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #fff;
+    font-family: 'Noto Sans TC', sans-serif;
+  }
+  .copy-btn { background: var(--accent); }
+  .copy-btn:hover { background: #d63851; }
+  .copy-btn.copied { background: var(--green); }
+  .download-btn { background: var(--accent2); }
+  .download-btn:hover { background: #0096b7; }
+  .download-btn.done { background: var(--green); }
+
+  /* ===== TIP / EXPLAIN BOXES ===== */
+  .tip-box {
+    background: #1a2e1a;
+    border: 1px solid #2e4a2e;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 14px;
+    font-size: 0.88rem;
+  }
+  .tip-box strong { color: var(--green); }
+
+  .bug-highlight {
+    background: #3a1a1a;
+    border: 1px solid rgba(233,69,96,0.3);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+  .bug-highlight h5 { color: var(--accent); margin-bottom: 5px; font-size: 0.9rem; }
+  .bug-highlight code { background: #222; padding: 2px 8px; border-radius: 4px; color: var(--accent); font-size: 0.88rem; }
+
+  .fix-highlight {
+    background: #1a3a1a;
+    border: 1px solid rgba(76,175,80,0.3);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+  .fix-highlight h5 { color: var(--green); margin-bottom: 5px; font-size: 0.9rem; }
+  .fix-highlight code { background: #222; padding: 2px 8px; border-radius: 4px; color: var(--green); font-size: 0.88rem; }
+
+  .key-learning {
+    background: #1e1e30;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 14px;
+    border: 1px solid var(--border);
+  }
+  .key-learning h5 { color: var(--accent2); margin-bottom: 8px; font-size: 0.9rem; }
+  .key-learning p { font-size: 0.9rem; }
+
+  /* ===== APP GUIDE STYLES ===== */
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .flow-item {
+    padding: 24px 18px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .flow-item:last-child { border-right: none; }
+  .flow-arrow {
+    position: absolute;
+    right: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px; height: 24px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    z-index: 2;
+    color: #fff;
+  }
+  .flow-item:last-child .flow-arrow { display: none; }
+  .flow-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .flow-tool {
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .flow-item ul { list-style: none; font-size: 0.82rem; color: var(--text-mid); }
+  .flow-item ul li { padding: 2px 0; display: flex; align-items: flex-start; gap: 6px; }
+  .flow-item ul li::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+  /* Step cards for app guides */
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+  .step-header:hover { background: var(--surface2); }
+  .step-num-box {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .step-title { font-size: 1rem; font-weight: 700; flex: 1; }
+  .step-subtitle { font-size: 0.82rem; color: var(--text-mid); margin-top: 2px; }
+  .step-toggle {
+    color: var(--text-dim);
+    font-size: 18px;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+  .step-card.open .step-toggle { transform: rotate(180deg); }
+  .step-body { display: none; padding: 22px; }
+  .step-card.open .step-body { display: block; }
+
+  /* Instruction list */
+  .instruction-list {
+    list-style: none;
+    counter-reset: inst;
+    padding: 0; margin: 0;
+  }
+  .instruction-list li {
+    counter-increment: inst;
+    position: relative;
+    padding: 10px 0 10px 44px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+  .instruction-list li:last-child { border-bottom: none; }
+  .instruction-list li::before {
+    content: counter(inst);
+    position: absolute;
+    left: 0; top: 11px;
+    width: 26px; height: 26px;
+    background: rgba(233,69,96,0.15);
+    color: var(--accent);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .instruction-list li .li-sub {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-mid);
+    margin-top: 4px;
+  }
+
+  /* Prompt block */
+  .prompt-block {
+    background: linear-gradient(135deg, #0d1528, #0f1e35);
+    border: 1px solid rgba(233,69,96,0.25);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 14px 0;
+  }
+  .prompt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: rgba(233,69,96,0.08);
+    border-bottom: 1px solid rgba(233,69,96,0.15);
+  }
+  .prompt-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .prompt-content {
+    padding: 16px;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: 'JetBrains Mono', monospace;
+    max-height: 500px;
+    overflow-y: auto;
+  }
+
+  /* Info box (app guide) */
+  .info-box {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    font-size: 0.88rem;
+  }
+  .info-box.blue { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2); color: #93c5fd; }
+  .info-box.green { background: rgba(76,175,80,0.08); border: 1px solid rgba(76,175,80,0.2); color: #6ee7b7; }
+  .info-box.orange { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); color: #fcd34d; }
+  .info-box.purple { background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.2); color: #c4b5fd; }
+  .info-box-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* Badge */
+  .badge-sm {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .badge-blue { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  .badge-green { background: rgba(76,175,80,0.15); color: #6ee7b7; }
+  .badge-orange { background: rgba(245,158,11,0.15); color: #fcd34d; }
+
+  /* File tree */
+  .file-tree {
+    background: #0d0d15;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 2;
+    margin: 14px 0;
+  }
+  .file-tree .folder { color: var(--accent2); font-weight: 600; }
+  .file-tree .file { color: var(--green); }
+  .file-tree .comment { color: var(--text-dim); }
+
+  /* URL box */
+  .url-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    margin: 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .url-text { color: var(--accent2); word-break: break-all; }
+  .url-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Styled table */
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin: 14px 0;
+  }
+  .styled-table th {
+    background: var(--surface2);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-mid);
+    border-bottom: 1px solid var(--border);
+  }
+  .styled-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .styled-table tr:last-child td { border-bottom: none; }
+
+  /* Screen cards */
+  .screens-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .screen-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+  .screen-icon { font-size: 2rem; margin-bottom: 8px; }
+  .screen-name { font-weight: 700; font-size: 0.92rem; margin-bottom: 5px; }
+  .screen-desc { font-size: 0.8rem; color: var(--text-mid); }
+
+  /* FAQ */
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+  }
+  .faq-q {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    margin-bottom: 6px;
+    color: var(--orange);
+  }
+  .faq-q::before { content: '⚠'; flex-shrink: 0; }
+  .faq-a {
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    padding-left: 22px;
+  }
+  .faq-a strong { color: var(--green); }
+
+  /* Sub label */
+  .sub-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 18px 0 10px;
+  }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  /* Test grid */
+  .test-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  /* Footer */
+  .footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.88rem;
+  }
+
+  /* How-to box */
+  .howto-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 30px;
+  }
+  .howto-box h3 { color: var(--accent); margin-bottom: 14px; }
+  .howto-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+  }
+  .howto-step {
+    background: var(--surface2);
+    padding: 14px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .howto-step .num { font-size: 1.8rem; margin-bottom: 6px; }
+  .howto-step p { font-size: 0.85rem; }
+
+  /* Tabs for Basic/Advanced */
+  .app-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .app-tab {
+    padding: 10px 24px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--text-mid);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .app-tab:hover { border-color: var(--accent); color: var(--text); }
+  .app-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .app-tab-content { display: none; }
+  .app-tab-content.active { display: block; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .header h1 { font-size: 1.5rem; }
+    .info-grid { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: 1fr; }
+    .flow-item { border-right: none; border-bottom: 1px solid var(--border); }
+    .flow-item:last-child { border-bottom: none; }
+    .flow-arrow { display: none; }
+    .test-grid { grid-template-columns: 1fr; }
+    .nav-links a { padding: 12px 10px; font-size: 0.8rem; }
+    .theme-switcher { padding-left: 8px; }
+  }
+
+  /* ===== THEME: LIGHT ===== */
+  body.theme-light { --bg: #f0f2f5; --surface: #fff; --surface2: #f8f7ff; --border: #e0e0e0; --accent: #7c3aed; --accent2: #0288d1; --accent3: #8b5cf6; --green: #2e7d32; --orange: #e65100; --text: #333; --text-dim: #aaa; --text-mid: #666; }
+  body.theme-light .header { background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7); border-color: #8b5cf6; }
+  body.theme-light .header p { color: #e0d8f0; }
+  body.theme-light .nav-bar { background: #fff; }
+  body.theme-light .theme-btn { background: #e8e8f0; }
+  body.theme-light .theme-btn.active { border-color: #7c3aed; box-shadow: 0 0 8px rgba(124,58,237,0.3); }
+  body.theme-light .card-header { background: #f8f7ff; }
+  body.theme-light .card-header:hover { background: #f0eeff; }
+  body.theme-light .card-header h3 { color: #222; }
+  body.theme-light .tag-bug { background: #fce4ec; color: #c62828; }
+  body.theme-light .tag-task { background: #e0f7fa; color: #00838f; }
+  body.theme-light .scenario-box { background: #f5f0ff; border-color: #8b5cf6; }
+  body.theme-light .scenario-box h4 { color: #7c3aed; }
+  body.theme-light .info-box-sm { background: #f8f8fc; border-color: #e0e0e0; }
+  body.theme-light .info-box-sm h5 { color: #0288d1; }
+  body.theme-light .code-block pre { background: #fafafa; border-color: #e0e0e0; color: #333; }
+  body.theme-light .copy-btn { background: #7c3aed; }
+  body.theme-light .download-btn { background: #0288d1; }
+  body.theme-light .tip-box { background: #e8f5e9; border-color: #a5d6a7; }
+  body.theme-light .tip-box strong { color: #2e7d32; }
+  body.theme-light .bug-highlight { background: #fce4ec; border-color: #ef9a9a; }
+  body.theme-light .bug-highlight h5 { color: #c62828; }
+  body.theme-light .bug-highlight code { background: #fff; color: #c62828; }
+  body.theme-light .fix-highlight { background: #e8f5e9; border-color: #a5d6a7; }
+  body.theme-light .fix-highlight h5 { color: #2e7d32; }
+  body.theme-light .fix-highlight code { background: #fff; color: #2e7d32; }
+  body.theme-light .key-learning { background: #e3f2fd; border-color: #bbdefb; }
+  body.theme-light .key-learning h5 { color: #0288d1; }
+  body.theme-light .resource-card { background: #fff; }
+  body.theme-light .prompt-block { background: #f8f5ff; border-color: rgba(124,58,237,0.25); }
+  body.theme-light .prompt-header { background: rgba(124,58,237,0.08); border-color: rgba(124,58,237,0.15); }
+  body.theme-light .prompt-content { color: #333; }
+  body.theme-light .step-header:hover { background: #f5f0ff; }
+  body.theme-light .footer { background: #fff; }
+
+  /* ===== THEME: CYBERPUNK ===== */
+  body.theme-cyberpunk { --bg: #080010; --surface: #120020; --surface2: #1a0030; --border: #330055; --accent: #ff00ff; --accent2: #00ffaa; --accent3: #ff00ff; --green: #00ffaa; --orange: #ff6600; --text: #d0c0f0; --text-dim: #6644aa; --text-mid: #8866aa; }
+  body.theme-cyberpunk .header { background: linear-gradient(135deg, #1a0030, #2d004d, #4a0066); border-color: #ff00ff; }
+  body.theme-cyberpunk .header h1 { color: #ff00ff; text-shadow: 0 0 20px rgba(255,0,255,0.5); }
+  body.theme-cyberpunk .header p { color: #bb88dd; }
+  body.theme-cyberpunk .nav-bar { background: #0c0018; border-color: rgba(68,0,102,0.5); }
+  body.theme-cyberpunk .theme-btn { background: #1a0030; }
+  body.theme-cyberpunk .theme-btn.active { border-color: #ff00ff; box-shadow: 0 0 10px rgba(255,0,255,0.4); }
+  body.theme-cyberpunk .card:hover { border-color: #ff00ff; box-shadow: 0 0 15px rgba(255,0,255,0.1); }
+  body.theme-cyberpunk .resource-card:hover { border-color: #ff00ff; }
+  body.theme-cyberpunk .tag-bug { background: rgba(255,0,102,0.2); color: #ff3388; }
+  body.theme-cyberpunk .tag-task { background: rgba(0,255,170,0.2); color: #00ffaa; }
+
+  /* ===== THEME: OCEAN ===== */
+  body.theme-ocean { --bg: #0a1520; --surface: #0e1e2e; --surface2: #122838; --border: #1a3548; --accent: #00bcd4; --accent2: #4ecdc4; --accent3: #00bcd4; --green: #4ecdc4; --orange: #ff9800; --text: #c0d8e8; --text-dim: #4a7a9a; --text-mid: #5a8aaa; }
+  body.theme-ocean .header { background: linear-gradient(135deg, #0d2137, #0e3355, #0a4470); border-color: #00bcd4; }
+  body.theme-ocean .nav-bar { background: #0c1a28; border-color: #1a3548; }
+  body.theme-ocean .theme-btn { background: #122838; }
+  body.theme-ocean .theme-btn.active { border-color: #00bcd4; box-shadow: 0 0 8px rgba(0,188,212,0.3); }
+  body.theme-ocean .card:hover { border-color: #00bcd4; }
+  body.theme-ocean .resource-card:hover { border-color: #00bcd4; }
+  body.theme-ocean .tag-bug { background: rgba(255,107,107,0.2); color: #ff6b6b; }
+  body.theme-ocean .tag-task { background: rgba(78,205,196,0.2); color: #4ecdc4; }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <h1>Lesson 4 — AI 工具實戰課堂</h1>
+  <p>學識用 AI 工具解決問題、自動化工作流程、同埋建立自己嘅網頁應用程式！</p>
+  <span class="badge">5 個 Section ｜ 完整課堂</span>
+</div>
+
+<!-- ===== NAV BAR ===== -->
+<div class="nav-bar">
+  <div class="nav-links">
+    <a class="active" onclick="showPage('zapier')">⚡ Zapier</a>
+    <a onclick="showPage('extensions')">🧩 Chrome 插件</a>
+    <a onclick="showPage('bugfix')">🔧 Bug Fix</a>
+    <a onclick="showPage('bugfix-answers')">📖 答案</a>
+    <a onclick="showPage('app-basic')">📱 App 基礎版</a>
+    <a onclick="showPage('app-advanced')">🔐 App 進階版</a>
+  </div>
+  <div class="theme-switcher">
+    <button class="theme-btn active" data-theme="dark" title="Dark">🌙</button>
+    <button class="theme-btn" data-theme="light" title="Light">☀️</button>
+    <button class="theme-btn" data-theme="cyberpunk" title="Cyberpunk">👾</button>
+    <button class="theme-btn" data-theme="ocean" title="Ocean">🌊</button>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- PAGE 1: ZAPIER                             -->
+<!-- ========================================== -->
+<div class="page active" id="page-zapier">
+  <div class="container">
+    <h2 class="section-title">⚡ Zapier — 自動化工作流程</h2>
+    <p class="section-subtitle">Zapier 係一個強大嘅自動化平台，可以連接超過 5,000 個 App，自動完成重複嘅工作。</p>
+
+    <div class="resource-grid">
+      <a href="https://zapier.com" target="_blank" class="resource-card" style="border-color: var(--orange);">
+        <div class="icon">⚡</div>
+        <div class="title">前往 Zapier</div>
+        <div class="desc">註冊免費帳號，開始建立你嘅第一個自動化工作流程</div>
+        <span class="btn" style="background: var(--orange); color: #000;">🔗 打開 Zapier</span>
+      </a>
+    </div>
+
+    <hr class="divider">
+
+    <h3 style="color:var(--accent); margin-bottom:16px;">🤖 Zapier 可以做咩？</h3>
+    <div class="resource-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+      <div class="resource-card" style="cursor:default; border-color: var(--border);">
+        <div class="icon">📧</div>
+        <div class="title">自動發送 Email</div>
+        <div class="desc">當 Google Form 收到回覆時，自動發送確認 Email</div>
+      </div>
+      <div class="resource-card" style="cursor:default; border-color: var(--border);">
+        <div class="icon">📊</div>
+        <div class="title">自動更新試算表</div>
+        <div class="desc">當收到新訂單時，自動將資料加入 Google Sheets</div>
+      </div>
+      <div class="resource-card" style="cursor:default; border-color: var(--border);">
+        <div class="icon">💬</div>
+        <div class="title">自動通知</div>
+        <div class="desc">當 GitHub 有新 Issue 時，自動發 Slack 訊息通知團隊</div>
+      </div>
+      <div class="resource-card" style="cursor:default; border-color: var(--border);">
+        <div class="icon">📁</div>
+        <div class="title">自動備份</div>
+        <div class="desc">當 Gmail 收到附件時，自動儲存到 Google Drive</div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <h3 style="color:var(--accent); margin-bottom:16px;">📝 課堂練習：YouTube 新片自動發 Email 通知</h3>
+    <p style="color:var(--text-mid);font-size:0.9rem;margin-bottom:20px;">我哋用 <strong>ami.moment</strong> YouTube 頻道做示範 — 當佢出新片，Zapier 會自動發 Email 通知你！</p>
+
+    <div class="info-box blue" style="margin-bottom:20px;"><div class="info-box-icon">🎯</div><div><strong>今次練習嘅目標：</strong><br>YouTube 頻道出新片 → 自動收到 Email 通知<br><br>Trigger（觸發）：YouTube — New Video in Channel<br>Action（動作）：Gmail — Send Email</div></div>
+
+    <!-- Step 1: Register -->
+    <div class="step-card open">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num-box" style="background:rgba(245,158,11,0.15);color:var(--orange)">1</div>
+        <div><div class="step-title">註冊 Zapier 帳號</div><div class="step-subtitle">約需 1 分鐘</div></div>
+        <div class="step-toggle">⌄</div>
+      </div>
+      <div class="step-body">
+        <ol class="instruction-list">
+          <li>打開瀏覽器，前往 <strong>zapier.com</strong></li>
+          <li>點擊「<strong>Sign up</strong>」，用 Google 帳號登入</li>
+          <li>完成初始設定（可以全部跳過）</li>
+        </ol>
+        <div class="info-box green"><div class="info-box-icon">✅</div><div>完成標誌：睇到 Zapier 嘅主頁面（Dashboard）</div></div>
+      </div>
+    </div>
+
+    <!-- Step 2: Create Zap -->
+    <div class="step-card open">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num-box" style="background:rgba(245,158,11,0.15);color:var(--orange)">2</div>
+        <div><div class="step-title">建立新 Zap</div><div class="step-subtitle">約需 1 分鐘</div></div>
+        <div class="step-toggle">⌄</div>
+      </div>
+      <div class="step-body">
+        <ol class="instruction-list">
+          <li>點擊左上角「<strong>+ Create</strong>」按鈕</li>
+          <li>選擇「<strong>Zaps</strong>」</li>
+          <li>你會見到一個空白嘅 Zap 編輯器，有 <strong>Trigger</strong> 同 <strong>Action</strong> 兩個步驟</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Step 3: Set Trigger -->
+    <div class="step-card open">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num-box" style="background:rgba(233,69,96,0.15);color:var(--accent)">3</div>
+        <div><div class="step-title">設定 Trigger — YouTube 新片通知</div><div class="step-subtitle">約需 3 分鐘</div></div>
+        <div class="step-toggle">⌄</div>
+      </div>
+      <div class="step-body">
+        <ol class="instruction-list">
+          <li>點擊「<strong>Trigger</strong>」步驟</li>
+          <li>搜尋並選擇「<strong>YouTube</strong>」App</li>
+          <li>Event 選擇「<strong>New Video in Channel</strong>」</li>
+          <li>點擊「<strong>Continue</strong>」</li>
+          <li>連接你嘅 Google 帳號（授權 YouTube 存取）</li>
+          <li>在「<strong>Channel</strong>」欄位，貼入以下頻道 ID（點複製按鈕）</li>
+        </ol>
+
+        <div class="prompt-block" style="margin-top:12px;">
+          <div class="prompt-header">
+            <span class="prompt-label">YouTube 頻道 ID</span>
+            <button class="copy-btn" onclick="copyPrompt(this,'yt-channel-id')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="yt-channel-id">UCGs_cktFPCgN8ggJJVon84g</div>
+        </div>
+
+        <div class="info-box blue" style="margin-top:12px;"><div class="info-box-icon">💡</div><div>呢個係 <strong><a href="https://www.youtube.com/@ami.moment" target="_blank" style="color:var(--accent2);">@ami.moment</a></strong> 嘅頻道 ID。每個 YouTube 頻道都有一個獨特嘅 ID。</div></div>
+
+        <ol class="instruction-list" style="margin-top:12px;">
+          <li style="counter-increment: inst 6;">貼入頻道 ID 之後，點擊「<strong>Continue</strong>」</li>
+          <li>點擊「<strong>Test trigger</strong>」測試，應該會顯示頻道最近嘅影片</li>
+          <li>測試成功後，點擊「<strong>Continue with selected record</strong>」</li>
+        </ol>
+        <div class="info-box green" style="margin-top:12px;"><div class="info-box-icon">✅</div><div>完成標誌：測試顯示到最近嘅影片標題同連結</div></div>
+      </div>
+    </div>
+
+    <!-- Step 4: Set Action -->
+    <div class="step-card open">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num-box" style="background:rgba(0,180,216,0.15);color:var(--accent2)">4</div>
+        <div><div class="step-title">設定 Action — Gmail 發送 Email</div><div class="step-subtitle">約需 3 分鐘</div></div>
+        <div class="step-toggle">⌄</div>
+      </div>
+      <div class="step-body">
+        <ol class="instruction-list">
+          <li>點擊「<strong>Action</strong>」步驟</li>
+          <li>搜尋並選擇「<strong>Gmail</strong>」App</li>
+          <li>Event 選擇「<strong>Send Email</strong>」</li>
+          <li>點擊「<strong>Continue</strong>」</li>
+          <li>連接你嘅 Gmail 帳號（授權發送郵件）</li>
+          <li>填寫 Email 內容（參考以下設定）：</li>
+        </ol>
+
+        <div style="margin-top:16px;display:grid;gap:12px;">
+          <div class="prompt-block">
+            <div class="prompt-header">
+              <span class="prompt-label">To（收件人）</span>
+              <button class="copy-btn" onclick="copyPrompt(this,'email-to')">📋 複製</button>
+            </div>
+            <div class="prompt-content" id="email-to">你自己嘅 Email 地址</div>
+          </div>
+
+          <div class="prompt-block">
+            <div class="prompt-header">
+              <span class="prompt-label">Subject（主題）</span>
+              <button class="copy-btn" onclick="copyPrompt(this,'email-subject')">📋 複製</button>
+            </div>
+            <div class="prompt-content" id="email-subject">📺 ami.moment 出新片啦！{{title}}</div>
+          </div>
+
+          <div class="prompt-block">
+            <div class="prompt-header">
+              <span class="prompt-label">Body（內容）</span>
+              <button class="copy-btn" onclick="copyPrompt(this,'email-body')">📋 複製</button>
+            </div>
+            <div class="prompt-content" id="email-body">Hello！
+
+ami.moment 頻道剛剛上傳咗新影片 🎬
+
+📌 影片標題：{{title}}
+🔗 影片連結：{{url}}
+📅 發布時間：{{published_at}}
+
+快啲去睇啦！</div>
+          </div>
+        </div>
+
+        <div class="info-box orange" style="margin-top:14px;"><div class="info-box-icon">⚠️</div><div><strong>注意：</strong><code style="background:var(--surface2);padding:2px 6px;border-radius:4px;">{{title}}</code>、<code style="background:var(--surface2);padding:2px 6px;border-radius:4px;">{{url}}</code> 等係 Zapier 嘅動態欄位。<br>喺 Zapier 入面撳 Subject / Body 輸入框時，會出現下拉選單，揀選對應嘅 YouTube 數據即可（例如「Title」、「URL」、「Published At」）。</div></div>
+
+        <ol class="instruction-list" style="margin-top:14px;">
+          <li style="counter-increment: inst 6;">填寫完 Email 內容後，點擊「<strong>Continue</strong>」</li>
+          <li>點擊「<strong>Test step</strong>」— 你會收到一封測試 Email</li>
+          <li>檢查你嘅信箱，確認收到測試郵件</li>
+        </ol>
+        <div class="info-box green" style="margin-top:12px;"><div class="info-box-icon">✅</div><div>完成標誌：你嘅信箱收到一封包含影片資訊嘅測試 Email</div></div>
+      </div>
+    </div>
+
+    <!-- Step 5: Publish -->
+    <div class="step-card open">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num-box" style="background:rgba(76,175,80,0.15);color:var(--green)">5</div>
+        <div><div class="step-title">發布 Zap！</div><div class="step-subtitle">最後一步</div></div>
+        <div class="step-toggle">⌄</div>
+      </div>
+      <div class="step-body">
+        <ol class="instruction-list">
+          <li>測試成功後，點擊右上角「<strong>Publish</strong>」按鈕</li>
+          <li>Zap 狀態變成綠色「<strong>ON</strong>」</li>
+          <li>以後每次 ami.moment 出新片，你就會自動收到 Email 通知！</li>
+        </ol>
+        <div class="info-box green"><div class="info-box-icon">🎉</div><div><strong>恭喜！</strong>你已經成功建立咗第一個自動化工作流程！<br>Zapier 會每 15 分鐘檢查一次頻道有冇新片（免費版）。</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- PAGE 2: CHROME EXTENSIONS                  -->
+<!-- ========================================== -->
+<div class="page" id="page-extensions">
+  <div class="container">
+    <h2 class="section-title">🧩 Chrome 插件推薦</h2>
+    <p class="section-subtitle">以下 Chrome 插件可以配合課堂使用，提升你嘅學習效率。</p>
+
+    <div class="resource-grid">
+      <a href="https://chromewebstore.google.com/detail/notebooklm-web-importer/ijdefdijdmghafocfmmdojfghnpelnfn" target="_blank" class="resource-card" style="border-color: var(--accent2);">
+        <div class="icon">🌐</div>
+        <div class="title">NotebookLM Web Importer</div>
+        <div class="desc">一鍵把網頁 / YouTube 加入 NotebookLM，方便整理學習資料</div>
+        <span class="btn" style="background: var(--accent2);">📥 Chrome 安裝</span>
+      </a>
+
+      <a href="https://chromewebstore.google.com/detail/notebooklm-ultra-exporter/afchokljnhhggkhedfbmkcmdagjmjchj" target="_blank" class="resource-card" style="border-color: var(--accent3);">
+        <div class="icon">📤</div>
+        <div class="title">NotebookLM Ultra Exporter</div>
+        <div class="desc">匯出投影片、閃卡、心智圖到各種格式</div>
+        <span class="btn" style="background: var(--accent3);">📥 Chrome 安裝</span>
+      </a>
+    </div>
+
+    <hr class="divider">
+
+    <h3 style="color:var(--accent); margin-bottom:16px;">📖 點樣安裝 Chrome 插件？</h3>
+    <div class="step-card open">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num-box" style="background:rgba(0,180,216,0.15);color:var(--accent2)">1</div>
+        <div><div class="step-title">安裝步驟</div></div>
+        <div class="step-toggle">⌄</div>
+      </div>
+      <div class="step-body">
+        <ol class="instruction-list">
+          <li>點擊上面嘅「Chrome 安裝」按鈕，跳轉到 Chrome Web Store</li>
+          <li>點擊「<strong>Add to Chrome</strong>」（加入 Chrome）</li>
+          <li>彈出確認視窗，點擊「<strong>新增擴充功能</strong>」</li>
+          <li>安裝完成後，右上角工具列會出現插件圖示</li>
+          <li>點擊圖示就可以開始使用</li>
+        </ol>
+        <div class="info-box green"><div class="info-box-icon">✅</div><div>安裝完成後，打開 NotebookLM 就可以配合使用。</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- PAGE 3: BUG FIX                            -->
+<!-- ========================================== -->
+<div class="page" id="page-bugfix">
+  <div class="container">
+    <h2 class="section-title">🔧 Bug Fix — 用 AI 修正程式碼</h2>
+    <p class="section-subtitle">以下每個 Scenario 都有一個有問題嘅網頁。你嘅任務係學識點樣同 AI 描述問題，等 AI 幫你修正！</p>
+
+    <div class="howto-box">
+      <h3>📖 點樣用呢個課堂？</h3>
+      <div class="howto-grid">
+        <div class="howto-step"><div class="num">1️⃣</div><p>打開一個 Scenario，睇下個網頁有咩問題</p></div>
+        <div class="howto-step"><div class="num">2️⃣</div><p>撳 <b>Download</b> 或 <b>Copy</b> 段 code，喺自己電腦開嚟試</p></div>
+        <div class="howto-step"><div class="num">3️⃣</div><p>將段 code 貼入 <b>AI 工具</b>（Gemini / ChatGPT / Claude），描述你睇到嘅問題</p></div>
+        <div class="howto-step"><div class="num">4️⃣</div><p>將 AI 俾你嘅修正 code 貼返去你個檔案，開瀏覽器睇下 work 唔 work</p></div>
+      </div>
+    </div>
+
+    <!-- Problem 1 -->
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-num" style="background:var(--accent)">1</span>
+        <h3>按鈕計數器唔 Work</h3>
+        <span class="card-tag tag-bug">描述 Bug</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="card-body">
+        <div class="scenario-box"><h4>📋 Scenario</h4><p>你嘅同學用 AI 整咗一個按鈕計數器，每次撳按鈕應該會 +1。但佢點撳都冇反應，個數字永遠係 0。</p></div>
+        <div class="info-grid">
+          <div class="info-box-sm"><h5>👁️ 你睇到咩</h5><p>撳 "Click Me" 按鈕，數字一直停喺 0，完全冇反應。</p></div>
+          <div class="info-box-sm"><h5>✅ 應該要點</h5><p>每撳一次按鈕，數字應該 +1（0 → 1 → 2 → 3...）。</p></div>
+        </div>
+        <div class="code-block">
+          <div class="code-actions"><button class="copy-btn" onclick="copyCode(this)">Copy</button><button class="download-btn" onclick="downloadCode(this,'p01-click-counter.html')">Download</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Click Counter&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #1a1a2e; color: #fff; }
+    h1 { font-size: 4rem; margin: 20px 0; }
+    button { padding: 15px 40px; font-size: 1.2rem; background: #e94560; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+    button:hover { background: #d63851; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;p&gt;You have clicked the button:&lt;/p&gt;
+  &lt;h1 id="count"&gt;0&lt;/h1&gt;
+  &lt;button onclick="increment()"&gt;Click Me&lt;/button&gt;
+
+  &lt;script&gt;
+    let counter = 0;
+
+    function increment() {
+      counter++;
+      document.getElementByld('count').textContent = counter;
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div class="tip-box"><strong>🤖 AI 任務：</strong>將段 code copy 去 AI，同 AI 講：<br>「我有一個 click counter 網頁，撳按鈕應該數字 +1，但撳咗冇反應，數字一直係 0。幫我搵出問題同修正。」</div>
+      </div>
+    </div>
+
+    <!-- Problem 2 -->
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-num" style="background:var(--accent)">2</span>
+        <h3>Dark Mode 儲存失敗</h3>
+        <span class="card-tag tag-bug">描述時序問題</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="card-body">
+        <div class="scenario-box"><h4>📋 Scenario</h4><p>你用 AI 整咗一個 Dark Mode 切換功能。撳制可以正常轉 dark/light mode，但每次 refresh 頁面之後，永遠返去 Light Mode。</p></div>
+        <div class="info-grid">
+          <div class="info-box-sm"><h5>👁️ 你睇到咩</h5><p>Dark Mode 切換正常，但 refresh 頁面後設定消失，永遠返去 Light Mode。</p></div>
+          <div class="info-box-sm"><h5>✅ 應該要點</h5><p>Refresh 頁面後應該保持上次揀嘅 Dark 或 Light Mode 設定。</p></div>
+        </div>
+        <div class="code-block">
+          <div class="code-actions"><button class="copy-btn" onclick="copyCode(this)">Copy</button><button class="download-btn" onclick="downloadCode(this,'p02-dark-mode.html')">Download</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Dark Mode Toggle&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; transition: all 0.3s; }
+    body.light { background: #fff; color: #333; }
+    body.dark { background: #1a1a2e; color: #e0e0e0; }
+    button { padding: 12px 30px; font-size: 1rem; border: 2px solid currentColor; background: transparent; color: inherit; border-radius: 8px; cursor: pointer; margin-top: 20px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body class="light"&gt;
+  &lt;h1&gt;🌗 Dark Mode Toggle&lt;/h1&gt;
+  &lt;p&gt;Your preference should be saved!&lt;/p&gt;
+  &lt;button onclick="toggleMode()"&gt;Toggle Dark Mode&lt;/button&gt;
+
+  &lt;script&gt;
+    function toggleMode() {
+      document.body.classList.toggle('dark');
+      document.body.classList.toggle('light');
+      const mode = document.body.classList.contains('dark') ? 'dark' : 'light';
+      localStorage.setItem('darkMode', mode);
+    }
+
+    // Load saved preference
+    window.onload = function() {
+      const saved = localStorage.getItem('dark-mode');
+      if (saved === 'dark') {
+        document.body.classList.remove('light');
+        document.body.classList.add('dark');
+      }
+    };
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div class="tip-box"><strong>🤖 AI 任務：</strong>同 AI 描述：「我個 dark mode toggle 撳制轉換正常，但每次 refresh 頁面就會返去 light mode。設定冇保存到。」<br><br>💡 <b>溝通技巧：</b>講清楚問題「幾時」出現（例如「refresh 之後」），AI 會更容易理解。</div>
+      </div>
+    </div>
+
+    <!-- Problem 3 -->
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-num" style="background:var(--accent)">3</span>
+        <h3>倒數計時器變負數</h3>
+        <span class="card-tag tag-bug">描述異常行為</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="card-body">
+        <div class="scenario-box"><h4>📋 Scenario</h4><p>你整咗一個倒數計時器，由 10 秒開始倒數。到 0 之後佢唔停，繼續變成 -1, -2, -3... 你需要用 AI 幫你修正。</p></div>
+        <div class="info-grid">
+          <div class="info-box-sm"><h5>👁️ 你睇到咩</h5><p>倒數到 0 之後繼續行，變成 -1, -2, -3... 冇停止。撳多次 Start 仲會越嚟越快。</p></div>
+          <div class="info-box-sm"><h5>✅ 應該要點</h5><p>倒數到 0 自動停止，顯示 "Time's up!" 訊息。撳 Start 唔應該加速。</p></div>
+        </div>
+        <div class="code-block">
+          <div class="code-actions"><button class="copy-btn" onclick="copyCode(this)">Copy</button><button class="download-btn" onclick="downloadCode(this,'p03-countdown-timer.html')">Download</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Countdown Timer&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #1a1a2e; color: #fff; }
+    #timer { font-size: 5rem; margin: 30px 0; color: #e94560; }
+    #message { font-size: 1.3rem; color: #4caf50; min-height: 30px; }
+    button { padding: 12px 30px; font-size: 1rem; background: #e94560; color: #fff; border: none; border-radius: 8px; cursor: pointer; margin: 5px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;⏱ Countdown Timer&lt;/h1&gt;
+  &lt;div id="timer"&gt;10&lt;/div&gt;
+  &lt;div id="message"&gt;&lt;/div&gt;
+  &lt;button onclick="startTimer()"&gt;Start&lt;/button&gt;
+  &lt;button onclick="resetTimer()"&gt;Reset&lt;/button&gt;
+
+  &lt;script&gt;
+    let seconds = 10;
+    let interval;
+
+    function startTimer() {
+      interval = setInterval(function() {
+        seconds--;
+        document.getElementById('timer').textContent = seconds;
+      }, 1000);
+    }
+
+    function resetTimer() {
+      seconds = 10;
+      document.getElementById('timer').textContent = seconds;
+      document.getElementById('message').textContent = '';
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div class="tip-box"><strong>🤖 AI 任務：</strong>描述現象：「我個 countdown timer 倒數到 0 之後冇停，繼續變成 -1, -2, -3。另外如果我撳好多次 Start，佢會越嚟越快。幫我修正。」<br><br>💡 <b>溝通技巧：</b>用具體數字描述（「變成 -1, -2, -3」比「有 bug」有效好多）。</div>
+      </div>
+    </div>
+
+    <!-- Problem 4 -->
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-num" style="background:var(--accent)">4</span>
+        <h3>待辦事項刪除按鈕冇反應</h3>
+        <span class="card-tag tag-bug">描述部分失效</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="card-body">
+        <div class="scenario-box"><h4>📋 Scenario</h4><p>你做咗一個 To-Do List，可以新增任務。每個任務旁邊有個 ✕ 按鈕，但撳咗完全冇反應，啲 task 刪唔走。</p></div>
+        <div class="info-grid">
+          <div class="info-box-sm"><h5>👁️ 你睇到咩</h5><p>新增 task 正常，但撳每個 task 旁邊嘅 ✕ 按鈕冇任何反應，冇辦法刪除。</p></div>
+          <div class="info-box-sm"><h5>✅ 應該要點</h5><p>撳 ✕ 應該即時刪除嗰個 task。</p></div>
+        </div>
+        <div class="code-block">
+          <div class="code-actions"><button class="copy-btn" onclick="copyCode(this)">Copy</button><button class="download-btn" onclick="downloadCode(this,'p04-todo-list.html')">Download</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;To-Do List&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; background: #1a1a2e; color: #fff; }
+    h1 { text-align: center; }
+    .input-row { display: flex; gap: 10px; margin-bottom: 20px; }
+    .input-row input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #222; color: #fff; font-size: 1rem; }
+    .input-row button { padding: 10px 20px; background: #e94560; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+    .todo-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #222; margin-bottom: 8px; border-radius: 8px; }
+    .delete-btn { background: none; border: none; color: #e94560; font-size: 1.2rem; cursor: pointer; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;📝 To-Do List&lt;/h1&gt;
+  &lt;div class="input-row"&gt;
+    &lt;input type="text" id="taskInput" placeholder="Enter a task..."&gt;
+    &lt;button onclick="addTask()"&gt;Add&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div id="taskList"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    // Attach delete handlers to all delete buttons
+    document.querySelectorAll('.delete-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        this.parentElement.remove();
+      });
+    });
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      if (input.value.trim() === '') return;
+
+      const div = document.createElement('div');
+      div.className = 'todo-item';
+      div.innerHTML = '&lt;span&gt;' + input.value + '&lt;/span&gt;&lt;button class="delete-btn"&gt;✕&lt;/button&gt;';
+
+      document.getElementById('taskList').appendChild(div);
+      input.value = '';
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div class="tip-box"><strong>🤖 AI 任務：</strong>描述邊部分 work、邊部分唔 work：「我個 To-Do List 可以成功新增 task，但每個 task 旁邊嘅刪除按鈕 ✕ 撳咗完全冇反應。新增得但刪除唔到。」<br><br>💡 <b>溝通技巧：</b>講清楚「乜嘢 work、乜嘢唔 work」，幫 AI 縮窄問題範圍。</div>
+      </div>
+    </div>
+
+    <!-- Problem 5 -->
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-num" style="background:var(--accent)">5</span>
+        <h3>圖片輪播超出範圍</h3>
+        <span class="card-tag tag-bug">描述邊界情況</span>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="card-body">
+        <div class="scenario-box"><h4>📋 Scenario</h4><p>你整咗一個圖片輪播，用 emoji 代替圖片。撳 Next/Prev 可以睇唔同圖片，但去到最後一張再撳 Next 就變空白。</p></div>
+        <div class="info-grid">
+          <div class="info-box-sm"><h5>👁️ 你睇到咩</h5><p>撳 Next 到最後一張再撳就變空白。同樣，第一張撳 Prev 都變空白。</p></div>
+          <div class="info-box-sm"><h5>✅ 應該要點</h5><p>最後一張撳 Next 應該返去第一張（循環播放），第一張撳 Prev 去最後一張。</p></div>
+        </div>
+        <div class="code-block">
+          <div class="code-actions"><button class="copy-btn" onclick="copyCode(this)">Copy</button><button class="download-btn" onclick="downloadCode(this,'p05-image-carousel.html')">Download</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Image Carousel&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #1a1a2e; color: #fff; }
+    #display { font-size: 6rem; margin: 30px 0; min-height: 100px; }
+    #caption { font-size: 1.2rem; color: #aaa; margin-bottom: 20px; }
+    button { padding: 10px 25px; font-size: 1rem; background: #e94560; color: #fff; border: none; border-radius: 8px; cursor: pointer; margin: 0 10px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;🖼 Image Carousel&lt;/h1&gt;
+  &lt;div id="display"&gt;🌅&lt;/div&gt;
+  &lt;div id="caption"&gt;1 / 5&lt;/div&gt;
+  &lt;button onclick="prev()"&gt;◀ Prev&lt;/button&gt;
+  &lt;button onclick="next()"&gt;Next ▶&lt;/button&gt;
+
+  &lt;script&gt;
+    const images = ['🌅', '🏔️', '🌊', '🌸', '🌙'];
+    let currentIndex = 0;
+
+    function showImage() {
+      document.getElementById('display').textContent = images[currentIndex];
+      document.getElementById('caption').textContent = (currentIndex + 1) + ' / ' + images.length;
+    }
+
+    function next() {
+      currentIndex++;
+      showImage();
+    }
+
+    function prev() {
+      currentIndex--;
+      showImage();
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div class="tip-box"><strong>🤖 AI 任務：</strong>描述操作步驟：「我個 image carousel 有 5 張圖。撳 Next 到第 5 張之後再撳，畫面就變空白。我想要佢可以循環，即係最後一張之後返去第一張。」<br><br>💡 <b>溝通技巧：</b>講清楚操作步驟（「撳 5 次之後...」），AI 更易重現問題。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- PAGE 4: BUG FIX ANSWERS                    -->
+<!-- ========================================== -->
+<div class="page" id="page-bugfix-answers">
+  <div class="container">
+    <h2 class="section-title" style="color:var(--green);">📖 Bug Fix 答案 &amp; 解釋</h2>
+    <p class="section-subtitle">每條題目嘅推薦 Prompt 同 AI 溝通技巧。建議先自己試過先再睇！</p>
+
+    <!-- Answer 1 -->
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-num" style="background:var(--green)">1</span>
+        <h3>按鈕計數器唔 Work</h3>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="card-body">
+        <div class="bug-highlight"><h5>❌ 唔好咁問 AI</h5><p><code>「幫我 fix 呢段 code」</code> — 太籠統，AI 唔知你想點。</p></div>
+        <div class="fix-highlight"><h5>✅ 推薦 Prompt</h5><p>「我有一個 click counter 網頁，撳按鈕應該數字 +1，但撳咗冇反應，數字一直係 0。以下係 code：[貼 code]。幫我搵出問題同修正。」</p></div>
+        <div class="code-block">
+          <div class="code-actions"><button class="copy-btn" onclick="copyCode(this)">Copy</button><button class="download-btn" onclick="downloadCode(this,'a01-click-counter-fixed.html')">Download</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Click Counter&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #1a1a2e; color: #fff; }
+    h1 { font-size: 4rem; margin: 20px 0; }
+    button { padding: 15px 40px; font-size: 1.2rem; background: #e94560; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+    button:hover { background: #d63851; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;p&gt;You have clicked the button:&lt;/p&gt;
+  &lt;h1 id="count"&gt;0&lt;/h1&gt;
+  &lt;button onclick="increment()"&gt;Click Me&lt;/button&gt;
+
+  &lt;script&gt;
+    let counter = 0;
+
+    function increment() {
+      counter++;
+      document.getElementById('count').textContent = counter;
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div class="key-learning"><h5>🎓 學到嘅 AI 溝通技巧</h5><p>描述「預期行為」同「實際行為」嘅對比。唔好淨係講「唔 work」— 講清楚「應該做 X，但實際做 Y」。</p></div>
+      </div>
+    </div>
+
+    <!-- Answer 2 -->
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-num" style="background:var(--green)">2</span>
+        <h3>Dark Mode 儲存失敗</h3>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="card-body">
+        <div class="bug-highlight"><h5>❌ 唔好咁問 AI</h5><p><code>「我個 dark mode 有 bug」</code> — 太籠統。</p></div>
+        <div class="fix-highlight"><h5>✅ 推薦 Prompt</h5><p>「我個 dark mode toggle 撳制轉換正常，但每次 refresh 頁面就返去 light mode，設定冇保存到。以下係 code：[貼 code]」</p></div>
+        <div class="code-block">
+          <div class="code-actions"><button class="copy-btn" onclick="copyCode(this)">Copy</button><button class="download-btn" onclick="downloadCode(this,'a02-dark-mode-fixed.html')">Download</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Dark Mode Toggle&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; transition: all 0.3s; }
+    body.light { background: #fff; color: #333; }
+    body.dark { background: #1a1a2e; color: #e0e0e0; }
+    button { padding: 12px 30px; font-size: 1rem; border: 2px solid currentColor; background: transparent; color: inherit; border-radius: 8px; cursor: pointer; margin-top: 20px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body class="light"&gt;
+  &lt;h1&gt;🌗 Dark Mode Toggle&lt;/h1&gt;
+  &lt;p&gt;Your preference should be saved!&lt;/p&gt;
+  &lt;button onclick="toggleMode()"&gt;Toggle Dark Mode&lt;/button&gt;
+
+  &lt;script&gt;
+    function toggleMode() {
+      document.body.classList.toggle('dark');
+      document.body.classList.toggle('light');
+      const mode = document.body.classList.contains('dark') ? 'dark' : 'light';
+      localStorage.setItem('darkMode', mode);
+    }
+
+    // Load saved preference — key must match!
+    window.onload = function() {
+      const saved = localStorage.getItem('darkMode');
+      if (saved === 'dark') {
+        document.body.classList.remove('light');
+        document.body.classList.add('dark');
+      }
+    };
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div class="key-learning"><h5>🎓 學到嘅 AI 溝通技巧</h5><p>講清楚問題「幾時」出現好重要。「refresh 之後」、「過幾秒」、「撳第二次」呢啲時間線索幫 AI 快速定位問題。</p></div>
+      </div>
+    </div>
+
+    <!-- Answer 3 -->
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-num" style="background:var(--green)">3</span>
+        <h3>倒數計時器變負數</h3>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="card-body">
+        <div class="bug-highlight"><h5>❌ 唔好咁問 AI</h5><p><code>「個 timer 有問題」</code> — 太籠統。</p></div>
+        <div class="fix-highlight"><h5>✅ 推薦 Prompt</h5><p>「我個 countdown timer 由 10 秒倒數，但到 0 之後冇停，繼續變成 -1, -2, -3。另外撳多次 Start 會越嚟越快。幫我修正。」</p></div>
+        <div class="code-block">
+          <div class="code-actions"><button class="copy-btn" onclick="copyCode(this)">Copy</button><button class="download-btn" onclick="downloadCode(this,'a03-countdown-timer-fixed.html')">Download</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Countdown Timer&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #1a1a2e; color: #fff; }
+    #timer { font-size: 5rem; margin: 30px 0; color: #e94560; }
+    #message { font-size: 1.3rem; color: #4caf50; min-height: 30px; }
+    button { padding: 12px 30px; font-size: 1rem; background: #e94560; color: #fff; border: none; border-radius: 8px; cursor: pointer; margin: 5px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;⏱ Countdown Timer&lt;/h1&gt;
+  &lt;div id="timer"&gt;10&lt;/div&gt;
+  &lt;div id="message"&gt;&lt;/div&gt;
+  &lt;button onclick="startTimer()"&gt;Start&lt;/button&gt;
+  &lt;button onclick="resetTimer()"&gt;Reset&lt;/button&gt;
+
+  &lt;script&gt;
+    let seconds = 10;
+    let interval;
+
+    function startTimer() {
+      clearInterval(interval); // Prevent multiple timers
+      interval = setInterval(function() {
+        seconds--;
+        document.getElementById('timer').textContent = seconds;
+        if (seconds &lt;= 0) {
+          clearInterval(interval); // Stop at zero
+          document.getElementById('message').textContent = "Time's up!";
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      clearInterval(interval);
+      seconds = 10;
+      document.getElementById('timer').textContent = seconds;
+      document.getElementById('message').textContent = '';
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div class="key-learning"><h5>🎓 學到嘅 AI 溝通技巧</h5><p>用具體數字描述（「-1, -2, -3」）比模糊描述（「有 bug」）有效 10 倍。AI 一睇到具體現象就知問題喺邊。</p></div>
+      </div>
+    </div>
+
+    <!-- Answer 4 -->
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-num" style="background:var(--green)">4</span>
+        <h3>待辦事項刪除按鈕冇反應</h3>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="card-body">
+        <div class="bug-highlight"><h5>❌ 唔好咁問 AI</h5><p><code>「delete button 唔 work」</code> — 太籠統。</p></div>
+        <div class="fix-highlight"><h5>✅ 推薦 Prompt</h5><p>「我個 To-Do List 可以成功新增 task，但 ✕ 刪除按鈕撳咗冇反應。新增功能正常，只係刪除有問題。以下係 code：[貼 code]」</p></div>
+        <div class="code-block">
+          <div class="code-actions"><button class="copy-btn" onclick="copyCode(this)">Copy</button><button class="download-btn" onclick="downloadCode(this,'a04-todo-list-fixed.html')">Download</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;To-Do List&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; background: #1a1a2e; color: #fff; }
+    h1 { text-align: center; }
+    .input-row { display: flex; gap: 10px; margin-bottom: 20px; }
+    .input-row input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #222; color: #fff; font-size: 1rem; }
+    .input-row button { padding: 10px 20px; background: #e94560; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+    .todo-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #222; margin-bottom: 8px; border-radius: 8px; }
+    .delete-btn { background: none; border: none; color: #e94560; font-size: 1.2rem; cursor: pointer; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;📝 To-Do List&lt;/h1&gt;
+  &lt;div class="input-row"&gt;
+    &lt;input type="text" id="taskInput" placeholder="Enter a task..."&gt;
+    &lt;button onclick="addTask()"&gt;Add&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div id="taskList"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    // Use Event Delegation on the parent container
+    document.getElementById('taskList').addEventListener('click', function(e) {
+      if (e.target.classList.contains('delete-btn')) {
+        e.target.parentElement.remove();
+      }
+    });
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      if (input.value.trim() === '') return;
+
+      const div = document.createElement('div');
+      div.className = 'todo-item';
+      div.innerHTML = '&lt;span&gt;' + input.value + '&lt;/span&gt;&lt;button class="delete-btn"&gt;✕&lt;/button&gt;';
+
+      document.getElementById('taskList').appendChild(div);
+      input.value = '';
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div class="key-learning"><h5>🎓 學到嘅 AI 溝通技巧</h5><p>講清楚「邊部分 work、邊部分唔 work」，幫 AI 大幅縮窄搵問題嘅範圍。呢個叫做「isolating the problem」。</p></div>
+      </div>
+    </div>
+
+    <!-- Answer 5 -->
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-num" style="background:var(--green)">5</span>
+        <h3>圖片輪播超出範圍</h3>
+        <span class="toggle-arrow">▶</span>
+      </div>
+      <div class="card-body">
+        <div class="bug-highlight"><h5>❌ 唔好咁問 AI</h5><p><code>「carousel 壞咗」</code> — 太籠統。</p></div>
+        <div class="fix-highlight"><h5>✅ 推薦 Prompt</h5><p>「我個 image carousel 有 5 張圖。撳 Next 到第 5 張後再撳就變空白。我想要循環播放，最後一張之後返去第一張。以下係 code：[貼 code]」</p></div>
+        <div class="code-block">
+          <div class="code-actions"><button class="copy-btn" onclick="copyCode(this)">Copy</button><button class="download-btn" onclick="downloadCode(this,'a05-image-carousel-fixed.html')">Download</button></div>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Image Carousel&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #1a1a2e; color: #fff; }
+    #display { font-size: 6rem; margin: 30px 0; min-height: 100px; }
+    #caption { font-size: 1.2rem; color: #aaa; margin-bottom: 20px; }
+    button { padding: 10px 25px; font-size: 1rem; background: #e94560; color: #fff; border: none; border-radius: 8px; cursor: pointer; margin: 0 10px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;🖼 Image Carousel&lt;/h1&gt;
+  &lt;div id="display"&gt;🌅&lt;/div&gt;
+  &lt;div id="caption"&gt;1 / 5&lt;/div&gt;
+  &lt;button onclick="prev()"&gt;◀ Prev&lt;/button&gt;
+  &lt;button onclick="next()"&gt;Next ▶&lt;/button&gt;
+
+  &lt;script&gt;
+    const images = ['🌅', '🏔️', '🌊', '🌸', '🌙'];
+    let currentIndex = 0;
+
+    function showImage() {
+      document.getElementById('display').textContent = images[currentIndex];
+      document.getElementById('caption').textContent = (currentIndex + 1) + ' / ' + images.length;
+    }
+
+    function next() {
+      currentIndex = (currentIndex + 1) % images.length;
+      showImage();
+    }
+
+    function prev() {
+      currentIndex = (currentIndex - 1 + images.length) % images.length;
+      showImage();
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div class="key-learning"><h5>🎓 學到嘅 AI 溝通技巧</h5><p>描述操作步驟（「撳 5 次之後再撳」）幫 AI 理解問題出現嘅條件。同時講清楚你想要嘅結果。</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- PAGE 5: APP BASIC                          -->
+<!-- ========================================== -->
+<div class="page" id="page-app-basic">
+  <div class="container">
+    <h2 class="section-title">📱 線上測驗系統 — 基礎版</h2>
+    <p class="section-subtitle">適合課堂測試，設定最簡單，Firebase 允許所有讀寫。</p>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;">
+      <span class="badge-sm badge-green">✅ 適合：課堂測試 · 快速展示</span>
+      <a onclick="showPage('app-advanced')" style="cursor:pointer;text-decoration:none;"><span class="badge-sm" style="background:rgba(139,92,246,0.15);color:#c4b5fd;">🔐 切換到進階版 →</span></a>
+    </div>
+
+    <!-- Overview -->
+    <h3 style="color:var(--accent);margin-bottom:12px;">🗺 四步驟完成整個系統</h3>
+    <p style="color:var(--text-mid);font-size:0.9rem;margin-bottom:16px;">按照順序進行，必須先取得 Firebase Config，才能給 Gemini 直接使用。</p>
+
+    <div class="flow">
+      <div class="flow-item"><div class="flow-arrow">›</div><div class="flow-num">Step 1</div><div class="flow-tool" style="color:var(--orange)">Firebase</div><ul><li>建立專案</li><li>建立資料庫</li><li>設定 Rules</li><li>取得 Config</li></ul></div>
+      <div class="flow-item"><div class="flow-arrow">›</div><div class="flow-num">Step 2</div><div class="flow-tool" style="color:var(--accent2)">NotebookLM</div><ul><li>上傳課本</li><li>生成題目</li><li>複製備用</li></ul></div>
+      <div class="flow-item"><div class="flow-arrow">›</div><div class="flow-num">Step 3</div><div class="flow-tool" style="color:var(--accent3)">Gemini</div><ul><li>貼入 Config</li><li>貼入題目</li><li>生成程式碼</li><li>儲存檔案</li></ul></div>
+      <div class="flow-item"><div class="flow-num">Step 4</div><div class="flow-tool" style="color:var(--green)">GitHub</div><ul><li>建立 Repo</li><li>上傳檔案</li><li>開啟 Pages</li><li>發布完成</li></ul></div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="file-tree"><span class="folder">my-quiz-app/</span>
+│
+└── <span class="file">index.html</span>   <span class="comment">← 只需要一個檔案！</span></div>
+
+    <div class="screens-grid" style="margin-top:16px">
+      <div class="screen-card"><div class="screen-icon">📝</div><div class="screen-name">學生答題畫面</div><div class="screen-desc">輸入姓名 → 逐題作答 → 提交成績</div></div>
+      <div class="screen-card"><div class="screen-icon">🏆</div><div class="screen-name">成績結果畫面</div><div class="screen-desc">顯示分數、評級、可重新測驗</div></div>
+      <div class="screen-card"><div class="screen-icon">👨‍🏫</div><div class="screen-name">教師管理後台</div><div class="screen-desc">密碼保護，查看所有成績，匯出 CSV</div></div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Step 1 -->
+    <h3 style="color:var(--orange);margin-bottom:16px;">🔥 Step 1 — Firebase 建立專案</h3>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(245,158,11,0.15);color:var(--orange)">1.1</div><div><div class="step-title">建立 Firebase 專案</div><div class="step-subtitle">約需 2 分鐘</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>打開瀏覽器，前往 <strong>console.firebase.google.com</strong></li><li>用 Google 帳號登入</li><li>點擊「新增專案」</li><li>輸入專案名稱 <span class="badge-sm badge-blue">my-quiz-app</span></li><li>關閉 Google Analytics 開關</li><li>點擊「建立專案」，等待約 30 秒</li></ol><div class="info-box green"><div class="info-box-icon">✅</div><div>完成標誌：看到 Firebase 主控台頁面</div></div></div></div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(245,158,11,0.15);color:var(--orange)">1.2</div><div><div class="step-title">建立 Firestore 資料庫</div><div class="step-subtitle">約需 2 分鐘</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>左側選單點擊「Firestore Database」</li><li>點擊「建立資料庫」</li><li>安全性規則選擇 <span class="badge-sm badge-orange">以測試模式開始</span></li><li>位置選擇 <span class="badge-sm badge-blue">asia-east1</span>（距離香港最近）</li><li>點擊「完成」</li></ol><div class="info-box green"><div class="info-box-icon">✅</div><div>完成標誌：看到空白的資料庫頁面</div></div></div></div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(245,158,11,0.15);color:var(--orange)">1.3</div><div><div class="step-title">設定 Security Rules（允許所有讀寫）</div><div class="step-subtitle">⚠️ 必須設定</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><div class="info-box orange"><div class="info-box-icon">⚠️</div><div>預設的測試模式有 <strong>30 天限制</strong>，到期後自動拒絕所有讀寫。以下改為永久允許。</div></div><ol class="instruction-list"><li>在 Firestore Database 頁面，點擊頂部「<strong>規則</strong>」選項卡</li><li>按 <span class="badge-sm badge-blue">Ctrl+A</span> 或 <span class="badge-sm badge-blue">Cmd+A</span> 全選</li><li>按 Delete 刪除全部，貼入以下規則</li><li>點擊右上角「<strong>發布</strong>」按鈕</li></ol><div class="prompt-block"><div class="prompt-header"><span class="prompt-label">Firestore Rules · 允許所有讀寫</span><button class="copy-btn" onclick="copyPrompt(this,'rules-basic')">📋 複製</button></div><div class="prompt-content" id="rules-basic">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</div></div></div></div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(245,158,11,0.15);color:var(--orange)">1.4</div><div><div class="step-title">取得 Firebase Config</div><div class="step-subtitle">⚠️ 最重要步驟！</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>點擊左上角 ⚙️ 齒輪圖示，選擇「專案設定」</li><li>往下滾動找到「您的應用程式」區域</li><li>點擊 <code style="background:var(--surface2);padding:2px 8px;border-radius:4px">&lt;/&gt;</code> 網路應用程式圖示</li><li>輸入名稱 <span class="badge-sm badge-blue">quiz-app</span>，不需要勾選 Firebase Hosting</li><li>點擊「註冊應用程式」</li><li>複製出現的整段 Config 代碼，貼到記事本備用</li></ol><div class="info-box orange"><div class="info-box-icon">⚠️</div><div>完整複製到記事本備用，Step 3 Gemini 需要用到。</div></div></div></div>
+
+    <hr class="divider">
+
+    <!-- Step 2 -->
+    <h3 style="color:var(--accent2);margin-bottom:16px;">📚 Step 2 — NotebookLM 生成題目</h3>
+
+    <div class="resource-grid" style="grid-template-columns:1fr;max-width:320px;margin-bottom:20px;">
+      <a href="P3_Math_100Q.pdf" download class="resource-card" style="border-color: var(--accent);">
+        <div class="icon">📄</div>
+        <div class="title">數學練習 PDF</div>
+        <div class="desc">小三數學 100 題（附答案）— 上傳到 NotebookLM 用</div>
+        <span class="btn" style="background: var(--accent);">⬇ 下載 PDF</span>
+      </a>
+    </div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(0,180,216,0.15);color:var(--accent2)">2.1</div><div><div class="step-title">上傳課本並生成題目</div><div class="step-subtitle">約需 5 分鐘</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>前往 <strong>notebooklm.google.com</strong></li><li>用 Google 帳號登入</li><li>點擊「新增筆記本」</li><li>上傳課本 PDF 或貼入課文內容</li><li>等待分析完成</li><li>在右側對話框貼入以下提示詞</li><li>收到題目後，全部複製貼到記事本備用</li></ol><div class="prompt-block"><div class="prompt-header"><span class="prompt-label">NotebookLM 提示詞</span><button class="copy-btn" onclick="copyPrompt(this,'nb-prompt-basic')">📋 複製</button></div><div class="prompt-content" id="nb-prompt-basic">請根據這份資料，幫我出10條選擇題測驗，要求如下：
+1. 每題有4個選項，標示為 A、B、C、D
+2. 每題只有一個正確答案
+3. 難易度適中，適合學生測驗
+4. 在每題後面標明正確答案
+
+請用以下格式輸出：
+
+題目1：題目文字
+A. 選項內容
+B. 選項內容
+C. 選項內容
+D. 選項內容
+正確答案：A</div></div></div></div>
+
+    <hr class="divider">
+
+    <!-- Step 3 -->
+    <h3 style="color:var(--accent3);margin-bottom:16px;">✨ Step 3 — Gemini 生成程式碼</h3>
+    <div class="info-box orange"><div class="info-box-icon">⚠️</div><div>記得把 <strong>【貼入Config】</strong> 和 <strong>【貼入題目】</strong> 替換成你的真實內容。</div></div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(139,92,246,0.15);color:var(--accent3)">3.1</div><div><div class="step-title">生成 index.html</div><div class="step-subtitle">打開 gemini.google.com</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>前往 <strong>gemini.google.com</strong></li><li>貼入以下完整提示詞</li><li>把 <strong>【貼入Config】</strong> 替換成真實 Config</li><li>把 <strong>【貼入題目】</strong> 替換成所有題目</li><li>按 Enter 送出，等待生成</li><li>複製全部程式碼，另存為 <span class="badge-sm badge-green">index.html</span></li></ol><div class="prompt-block"><div class="prompt-header"><span class="prompt-label">Gemini 完整提示詞</span><button class="copy-btn" onclick="copyPrompt(this,'gemini-basic')">📋 複製</button></div><div class="prompt-content" id="gemini-basic">請幫我建立一個學生線上測驗系統，所有功能合併在一個 index.html 檔案裡面。
+
+【Firebase Config，請直接使用以下真實設定】
+const firebaseConfig = {
+  【貼入Config】
+};
+
+【題目資料，直接寫在 JavaScript 變數裡】
+【貼入題目】
+
+題目轉成以下格式：
+const questions = [
+  {
+    id: "q1",
+    question: "題目文字",
+    options: { A: "選項A", B: "選項B", C: "選項C", D: "選項D" },
+    answer: "A"
+  }
+];
+
+【系統包含三個畫面，用 JavaScript 切換】
+畫面一 id="quiz-screen"   學生答題（預設顯示）
+畫面二 id="result-screen" 成績結果
+畫面三 id="admin-screen"  教師管理
+
+【畫面一：學生答題功能】
+1. 題目從 questions 變數讀取
+2. 頁面載入顯示輸入姓名，輸入後才能開始
+3. 一次只顯示一題，頂部顯示進度（第X題/共X題）
+4. 選項點擊後變藍色，有上一題和下一題按鈕
+5. 最後一題完成後出現提交按鈕
+6. 提交後寫入 Firebase quiz_results：student_name、score、total、completed_at（serverTimestamp()）、answers 陣列
+7. 提交成功後切換到畫面二
+
+【畫面二：成績結果功能】
+1. 顯示「恭喜 XXX！」和分數
+2. 評級：90%以上=優秀🏆、70-89%=良好👍、60-69%=及格✅、以下=繼續努力💪
+3. 有重新測驗按鈕
+
+【畫面三：教師管理功能】
+進入方式：網址加上 ?admin
+正確密碼：admin
+管理頁面：4個統計卡片、成績列表表格、詳細按鈕、篩選、匯出 CSV、onSnapshot 即時監聽
+
+【Firebase SDK v9 CDN】
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp, onSnapshot, query, orderBy }
+  from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+【CSS】答題：藍色、成績：綠色、管理：深藍色導航欄、RWD</div></div></div></div>
+
+    <hr class="divider">
+
+    <!-- Step 4 -->
+    <h3 style="color:var(--green);margin-bottom:16px;">🚀 Step 4 — GitHub Pages 發布</h3>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(76,175,80,0.15);color:var(--green)">4.1</div><div><div class="step-title">建立 Repo 並上傳</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>前往 <strong>github.com</strong>，登入帳號</li><li>點擊「+」→「New repository」</li><li>名稱 <span class="badge-sm badge-green">my-quiz-app</span>，選擇 Public</li><li>點擊「uploading an existing file」</li><li>把 index.html 拖入上傳</li><li>點擊「Commit changes」</li></ol></div></div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(76,175,80,0.15);color:var(--green)">4.2</div><div><div class="step-title">開啟 GitHub Pages</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>Settings → Pages</li><li>Source: Deploy from a branch</li><li>Branch: main → / (root)</li><li>Save，等待 3 分鐘</li></ol><div class="url-box"><span class="url-label">學生使用</span><span class="url-text">https://你的名字.github.io/my-quiz-app/</span></div><div class="url-box"><span class="url-label">教師管理</span><span class="url-text">https://你的名字.github.io/my-quiz-app/?admin</span></div></div></div>
+
+    <hr class="divider">
+
+    <!-- FAQ -->
+    <h3 style="color:var(--accent);margin-bottom:16px;">❓ 常見問題</h3>
+    <div class="faq-item"><div class="faq-q">Firebase 沒有收到任何資料</div><div class="faq-a">原因：Config 設定有問題<br><strong>解決：</strong>重新複製 Firebase Config 完整替換</div></div>
+    <div class="faq-item"><div class="faq-q">網頁顯示空白或題目沒出現</div><div class="faq-a">原因：程式碼有語法錯誤<br><strong>解決：</strong>按 F12 開 Console，把錯誤訊息截圖貼給 Gemini</div></div>
+    <div class="faq-item"><div class="faq-q">GitHub Pages 沒有更新</div><div class="faq-a">原因：部署需要時間<br><strong>解決：</strong>等 3-5 分鐘，按 Ctrl+Shift+R 強制重新整理</div></div>
+    <div class="faq-item"><div class="faq-q">Firebase 拒絕寫入</div><div class="faq-a">原因：Rules 設定錯誤<br><strong>解決：</strong>回到 Firestore → 規則，重新貼入 allow read, write: if true</div></div>
+    <div class="info-box blue" style="margin-top:16px;"><div class="info-box-icon">🪄</div><div><strong>萬能方法：</strong>按 F12 看 Console 錯誤，截圖貼給 Gemini 說「這個錯誤怎麼修正？」</div></div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- PAGE 6: APP ADVANCED                       -->
+<!-- ========================================== -->
+<div class="page" id="page-app-advanced">
+  <div class="container">
+    <h2 class="section-title" style="color:var(--accent3);">🔐 線上測驗系統 — 進階版</h2>
+    <p class="section-subtitle">加入 Firebase 匿名登入驗證，適合正式長期使用，安全性更高。</p>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;">
+      <span class="badge-sm" style="background:rgba(139,92,246,0.15);color:#c4b5fd;">🔐 適合：正式使用 · 長期運行</span>
+      <a onclick="showPage('app-basic')" style="cursor:pointer;text-decoration:none;"><span class="badge-sm badge-green">✅ 切換到基礎版 →</span></a>
+    </div>
+
+    <!-- Comparison -->
+    <h3 style="color:var(--accent3);margin-bottom:12px;">📊 版本比較</h3>
+    <table class="styled-table">
+      <thead><tr><th>比較項目</th><th>✅ 基礎版</th><th>🔐 進階版</th></tr></thead>
+      <tbody>
+        <tr><td>設定難度</td><td><span class="badge-sm badge-green">簡單</span></td><td><span class="badge-sm badge-orange">需要額外 3 步驟</span></td></tr>
+        <tr><td>Firestore Rules</td><td>allow read, write: if true</td><td>read: true / write: if auth != null</td></tr>
+        <tr><td>安全性</td><td><span class="badge-sm badge-orange">任何人可寫入</span></td><td><span class="badge-sm badge-green">需匿名登入才能寫入</span></td></tr>
+        <tr><td>學生體驗</td><td>直接使用</td><td>背景自動登入，感覺不到</td></tr>
+        <tr><td>適合情境</td><td>課堂測試、快速展示</td><td>正式使用、長期運行</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box purple"><div class="info-box-icon">💡</div><div><strong>進階版多三個步驟：</strong><br>① 開啟匿名登入（Authentication）<br>② 更新 Firestore Rules<br>③ Gemini 加入匿名登入功能</div></div>
+
+    <hr class="divider">
+
+    <h3 style="color:var(--orange);margin-bottom:16px;">🔥 Step 1 — Firebase（同基礎版）</h3>
+    <div class="info-box blue"><div class="info-box-icon">📋</div><div>Step 1 同基礎版一樣：建立專案 → 建立資料庫 → 取得 Config。請參考 <a onclick="showPage('app-basic')" style="color:var(--accent2);cursor:pointer;text-decoration:underline;">基礎版 Step 1</a>。</div></div>
+
+    <hr class="divider">
+
+    <!-- Step 2: Auth -->
+    <h3 style="color:var(--accent3);margin-bottom:16px;">🔐 Step 2 — 開啟匿名登入（進階專屬）</h3>
+
+    <div class="info-box purple"><div class="info-box-icon">🎯</div><div><strong>什麼是匿名登入？</strong><br>學生打開網頁時，Firebase 自動產生臨時匿名帳號，滿足「需要登入才能寫入」的規則。整個過程在背景完成，學生完全感覺不到。</div></div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(139,92,246,0.15);color:var(--accent3)">2.1</div><div><div class="step-title">在 Firebase 開啟 Authentication</div><div class="step-subtitle">約需 3 分鐘</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>回到 Firebase Console</li><li>左側選單「建構」→「<strong>Authentication</strong>」</li><li>點擊「<strong>開始使用</strong>」</li><li>在「Sign-in providers」找到「<strong>匿名</strong>」（Anonymous）</li><li>點擊「匿名」，把開關切換到「<strong>已啟用</strong>」</li><li>點擊「<strong>儲存</strong>」</li></ol><div class="info-box green"><div class="info-box-icon">✅</div><div>完成標誌：「匿名」狀態顯示「已啟用」（綠色）</div></div></div></div>
+
+    <hr class="divider">
+
+    <!-- Step 3: Rules -->
+    <h3 style="color:var(--accent3);margin-bottom:16px;">📋 Step 3 — 更新 Security Rules（進階專屬）</h3>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(139,92,246,0.15);color:var(--accent3)">3.1</div><div><div class="step-title">更新 Firestore Rules</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>左側「Firestore Database」→「<strong>規則</strong>」選項卡</li><li>Ctrl+A 全選 → Delete 刪除</li><li>貼入以下新規則</li><li>點擊「<strong>發布</strong>」</li></ol><div class="prompt-block"><div class="prompt-header"><span class="prompt-label">進階 Rules · 需登入才能寫入</span><button class="copy-btn" onclick="copyPrompt(this,'rules-adv')">📋 複製</button></div><div class="prompt-content" id="rules-adv">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      // 任何人都可以讀取資料（老師查看成績）
+      allow read: if true;
+
+      // 只有已登入的用戶才能寫入（包括匿名登入）
+      allow write: if request.auth != null;
+    }
+  }
+}</div></div></div></div>
+
+    <hr class="divider">
+
+    <!-- Step 4: NotebookLM -->
+    <h3 style="color:var(--accent2);margin-bottom:16px;">📚 Step 4 — NotebookLM（同基礎版）</h3>
+
+    <div class="resource-grid" style="grid-template-columns:1fr;max-width:320px;margin-bottom:16px;">
+      <a href="P3_Math_100Q.pdf" download class="resource-card" style="border-color: var(--accent);">
+        <div class="icon">📄</div>
+        <div class="title">數學練習 PDF</div>
+        <div class="desc">小三數學 100 題（附答案）— 上傳到 NotebookLM 用</div>
+        <span class="btn" style="background: var(--accent);">⬇ 下載 PDF</span>
+      </a>
+    </div>
+
+    <div class="info-box blue"><div class="info-box-icon">📋</div><div>同基礎版一樣。請參考 <a onclick="showPage('app-basic')" style="color:var(--accent2);cursor:pointer;text-decoration:underline;">基礎版 Step 2</a>。</div></div>
+
+    <hr class="divider">
+
+    <!-- Step 5: Gemini -->
+    <h3 style="color:var(--accent3);margin-bottom:16px;">✨ Step 5 — Gemini 生成含匿名登入的程式碼</h3>
+    <div class="info-box orange"><div class="info-box-icon">⚠️</div><div>記得替換 <strong>【貼入Config】</strong> 和 <strong>【貼入題目】</strong>。</div></div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(139,92,246,0.15);color:var(--accent3)">5.1</div><div><div class="step-title">生成含匿名登入的 index.html</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><div class="prompt-block"><div class="prompt-header"><span class="prompt-label">Gemini 完整提示詞（含匿名登入）</span><button class="copy-btn" onclick="copyPrompt(this,'gemini-adv')">📋 複製</button></div><div class="prompt-content" id="gemini-adv">請幫我建立一個學生線上測驗系統，所有功能合併在一個 index.html 檔案裡面。
+
+【Firebase Config，請直接使用以下真實設定】
+const firebaseConfig = {
+  【貼入Config】
+};
+
+【題目資料，直接寫在 JavaScript 變數裡】
+【貼入題目】
+
+題目轉成以下格式：
+const questions = [
+  {
+    id: "q1",
+    question: "題目文字",
+    options: { A: "選項A", B: "選項B", C: "選項C", D: "選項D" },
+    answer: "A"
+  }
+];
+
+【重要：必須加入 Firebase 匿名登入功能】
+import { getAuth, signInAnonymously, onAuthStateChanged } from
+  "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+
+初始化 Auth：const auth = getAuth(app);
+頁面載入時自動匿名登入
+提交前確認 auth.currentUser 不是 null
+登入中顯示「準備中...」，失敗顯示「請重新整理頁面」
+
+【畫面一：學生答題】進度顯示、選項變色、上一題下一題、提交寫入 Firebase
+【畫面二：成績結果】分數、評級、重新測驗
+【畫面三：教師管理】?admin 進入、密碼 admin、統計卡片、成績表格、詳細、篩選、匯出 CSV、onSnapshot
+
+【Firebase SDK v9 CDN（必須包含 auth）】
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp, onSnapshot, query, orderBy }
+  from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+import { getAuth, signInAnonymously, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+
+【CSS】答題：藍色、成績：綠色、管理：深藍色、RWD</div></div></div></div>
+
+    <hr class="divider">
+
+    <!-- Step 6: GitHub -->
+    <h3 style="color:var(--green);margin-bottom:16px;">🚀 Step 6 — GitHub Pages 發布</h3>
+    <div class="info-box blue"><div class="info-box-icon">📋</div><div>同基礎版一樣。請參考 <a onclick="showPage('app-basic')" style="color:var(--accent2);cursor:pointer;text-decoration:underline;">基礎版 Step 4</a>。</div></div>
+
+    <hr class="divider">
+
+    <!-- Verify -->
+    <h3 style="color:var(--green);margin-bottom:16px;">🔍 驗證匿名登入</h3>
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(76,175,80,0.15);color:var(--green)">✓</div><div><div class="step-title">確認匿名用戶記錄</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>打開學生網址，完成一次測驗</li><li>回到 Firebase → Authentication → Users</li><li>確認看到 Provider 為「Anonymous」的記錄</li><li>回到 Firestore 確認有成績記錄</li></ol><div class="info-box green"><div class="info-box-icon">✅</div><div>如果 Users 有 Anonymous 記錄且 Firestore 有成績，代表系統正常！</div></div><div class="info-box orange"><div class="info-box-icon">⚠️</div><div>如果出現 Permission Denied，代表匿名登入未完成就嘗試寫入。把程式碼貼給 Gemini 修正。</div></div></div></div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="footer">
+  <p>🎓 Lesson 4 — AI 工具實戰課堂</p>
+  <p style="margin-top:6px;font-size:0.8rem;">Zapier × Chrome Extensions × Bug Fix × Firebase × NotebookLM × Gemini × GitHub</p>
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+  // Page navigation
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+    document.querySelectorAll('.nav-links a').forEach(function(a) { a.classList.remove('active'); });
+    var page = document.getElementById('page-' + name);
+    if (page) page.classList.add('active');
+    var links = document.querySelectorAll('.nav-links a');
+    links.forEach(function(a) {
+      if (a.getAttribute('onclick') && a.getAttribute('onclick').indexOf(name) !== -1) {
+        a.classList.add('active');
+      }
+    });
+    window.scrollTo(0, 0);
+  }
+
+  // Card toggle (bug fix)
+  function toggleCard(header) {
+    var body = header.nextElementSibling;
+    var arrow = header.querySelector('.toggle-arrow');
+    body.classList.toggle('open');
+    if (arrow) arrow.classList.toggle('open');
+  }
+
+  // Step toggle (app guide)
+  function toggleStep(header) {
+    var card = header.parentElement;
+    card.classList.toggle('open');
+  }
+
+  // Copy code
+  function copyCode(btn) {
+    var pre = btn.closest('.code-block').querySelector('pre');
+    var text = pre.textContent;
+    navigator.clipboard.writeText(text).then(function() {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(function() { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  // Download code
+  function downloadCode(btn, filename) {
+    var pre = btn.closest('.code-block').querySelector('pre');
+    var text = pre.textContent;
+    var blob = new Blob([text], { type: 'text/html' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    btn.textContent = 'Downloaded!';
+    btn.classList.add('done');
+    setTimeout(function() { btn.textContent = 'Download'; btn.classList.remove('done'); }, 2000);
+  }
+
+  // Copy prompt
+  function copyPrompt(btn, id) {
+    var content = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(content).then(function() {
+      var orig = btn.dataset.original;
+      btn.textContent = '✅ 已複製！';
+      btn.classList.add('copied');
+      setTimeout(function() { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+  document.querySelectorAll('.prompt-block .copy-btn').forEach(function(btn) {
+    btn.dataset.original = btn.textContent;
+  });
+
+  // Theme switcher
+  (function() {
+    var saved = localStorage.getItem('lesson4-theme') || 'dark';
+    setTheme(saved);
+    document.querySelectorAll('.theme-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() { setTheme(this.dataset.theme); });
+    });
+    function setTheme(name) {
+      document.body.className = '';
+      if (name !== 'dark') document.body.classList.add('theme-' + name);
+      document.querySelectorAll('.theme-btn').forEach(function(b) {
+        b.classList.toggle('active', b.dataset.theme === name);
+      });
+      localStorage.setItem('lesson4-theme', name);
+    }
+  })();
+</script>
+</body>
+</html>
