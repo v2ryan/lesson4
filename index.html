@@ -1009,7 +1009,7 @@ ami.moment 頻道剛剛上傳咗新影片 🎬
     <p class="section-subtitle">以下 Chrome 插件可以配合課堂使用，提升你嘅學習效率。</p>
 
     <div class="resource-grid">
-      <a href="https://chromewebstore.google.com/detail/notebooklm-web-importer/ijdefdijdmghafocfmmdojfghnpelnfn" target="_blank" class="resource-card" style="border-color: var(--accent2);">
+      <a href="https://chromewebstore.google.com/detail/notebooklm-web-importer/jcnahjejlakfnapaldiddimmjbllpjan" target="_blank" class="resource-card" style="border-color: var(--accent2);">
         <div class="icon">🌐</div>
         <div class="title">NotebookLM Web Importer</div>
         <div class="desc">一鍵把網頁 / YouTube 加入 NotebookLM，方便整理學習資料</div>
@@ -1849,8 +1849,13 @@ import { getFirestore, collection, addDoc, serverTimestamp, onSnapshot, query, o
 
     <hr class="divider">
 
-    <h3 style="color:var(--orange);margin-bottom:16px;">🔥 Step 1 — Firebase（同基礎版）</h3>
-    <div class="info-box blue"><div class="info-box-icon">📋</div><div>Step 1 同基礎版一樣：建立專案 → 建立資料庫 → 取得 Config。請參考 <a onclick="showPage('app-basic')" style="color:var(--accent2);cursor:pointer;text-decoration:underline;">基礎版 Step 1</a>。</div></div>
+    <h3 style="color:var(--orange);margin-bottom:16px;">🔥 Step 1 — Firebase 建立專案</h3>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(245,158,11,0.15);color:var(--orange)">1.1</div><div><div class="step-title">建立 Firebase 專案</div><div class="step-subtitle">約需 2 分鐘</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>打開瀏覽器，前往 <strong>console.firebase.google.com</strong></li><li>用 Google 帳號登入</li><li>點擊「新增專案」</li><li>輸入專案名稱 <span class="badge-sm badge-blue">my-quiz-app</span></li><li>關閉 Google Analytics 開關</li><li>點擊「建立專案」，等待約 30 秒</li></ol><div class="info-box green"><div class="info-box-icon">✅</div><div>完成標誌：看到 Firebase 主控台頁面</div></div></div></div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(245,158,11,0.15);color:var(--orange)">1.2</div><div><div class="step-title">建立 Firestore 資料庫</div><div class="step-subtitle">約需 2 分鐘</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>左側選單點擊「Firestore Database」</li><li>點擊「建立資料庫」</li><li>安全性規則選擇 <span class="badge-sm badge-orange">以測試模式開始</span></li><li>位置選擇 <span class="badge-sm badge-blue">asia-east1</span>（距離香港最近）</li><li>點擊「完成」</li></ol><div class="info-box green"><div class="info-box-icon">✅</div><div>完成標誌：看到空白的資料庫頁面</div></div></div></div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(245,158,11,0.15);color:var(--orange)">1.3</div><div><div class="step-title">取得 Firebase Config</div><div class="step-subtitle">⚠️ 最重要步驟！</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>點擊左上角 ⚙️ 齒輪圖示，選擇「專案設定」</li><li>往下滾動找到「您的應用程式」區域</li><li>點擊 <code style="background:var(--surface2);padding:2px 8px;border-radius:4px">&lt;/&gt;</code> 網路應用程式圖示</li><li>輸入名稱 <span class="badge-sm badge-blue">quiz-app</span>，不需要勾選 Firebase Hosting</li><li>點擊「註冊應用程式」</li><li>複製出現的整段 Config 代碼，貼到記事本備用</li></ol><div class="info-box orange"><div class="info-box-icon">⚠️</div><div>完整複製到記事本備用，Step 5 Gemini 需要用到。</div></div></div></div>
 
     <hr class="divider">
 
@@ -1893,7 +1898,20 @@ service cloud.firestore {
       </a>
     </div>
 
-    <div class="info-box blue"><div class="info-box-icon">📋</div><div>同基礎版一樣。請參考 <a onclick="showPage('app-basic')" style="color:var(--accent2);cursor:pointer;text-decoration:underline;">基礎版 Step 2</a>。</div></div>
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(0,180,216,0.15);color:var(--accent2)">4.1</div><div><div class="step-title">上傳課本並生成題目</div><div class="step-subtitle">約需 5 分鐘</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>前往 <strong>notebooklm.google.com</strong></li><li>用 Google 帳號登入</li><li>點擊「新增筆記本」</li><li>上傳課本 PDF 或貼入課文內容</li><li>等待分析完成</li><li>在右側對話框貼入以下提示詞</li><li>收到題目後，全部複製貼到記事本備用</li></ol><div class="prompt-block"><div class="prompt-header"><span class="prompt-label">NotebookLM 提示詞</span><button class="copy-btn" onclick="copyPrompt(this,'nb-prompt-adv')">📋 複製</button></div><div class="prompt-content" id="nb-prompt-adv">請根據這份資料，幫我出10條選擇題測驗，要求如下：
+1. 每題有4個選項，標示為 A、B、C、D
+2. 每題只有一個正確答案
+3. 難易度適中，適合學生測驗
+4. 在每題後面標明正確答案
+
+請用以下格式輸出：
+
+題目1：題目文字
+A. 選項內容
+B. 選項內容
+C. 選項內容
+D. 選項內容
+正確答案：A</div></div></div></div>
 
     <hr class="divider">
 
@@ -1947,7 +1965,10 @@ import { getAuth, signInAnonymously, onAuthStateChanged }
 
     <!-- Step 6: GitHub -->
     <h3 style="color:var(--green);margin-bottom:16px;">🚀 Step 6 — GitHub Pages 發布</h3>
-    <div class="info-box blue"><div class="info-box-icon">📋</div><div>同基礎版一樣。請參考 <a onclick="showPage('app-basic')" style="color:var(--accent2);cursor:pointer;text-decoration:underline;">基礎版 Step 4</a>。</div></div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(76,175,80,0.15);color:var(--green)">6.1</div><div><div class="step-title">建立 Repo 並上傳</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>前往 <strong>github.com</strong>，登入帳號</li><li>點擊「+」→「New repository」</li><li>名稱 <span class="badge-sm badge-green">my-quiz-app</span>，選擇 Public</li><li>點擊「uploading an existing file」</li><li>把 index.html 拖入上傳</li><li>點擊「Commit changes」</li></ol></div></div>
+
+    <div class="step-card open"><div class="step-header" onclick="toggleStep(this)"><div class="step-num-box" style="background:rgba(76,175,80,0.15);color:var(--green)">6.2</div><div><div class="step-title">開啟 GitHub Pages</div></div><div class="step-toggle">⌄</div></div><div class="step-body"><ol class="instruction-list"><li>Settings → Pages</li><li>Source: Deploy from a branch</li><li>Branch: main → / (root)</li><li>Save，等待 3 分鐘</li></ol><div class="url-box"><span class="url-label">學生使用</span><span class="url-text">https://你的名字.github.io/my-quiz-app/</span></div><div class="url-box"><span class="url-label">教師管理</span><span class="url-text">https://你的名字.github.io/my-quiz-app/?admin</span></div></div></div>
 
     <hr class="divider">
 
